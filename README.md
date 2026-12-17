@@ -1,16 +1,33 @@
 # GABinning
 
-**Genetic algorithm optimization of contiguous predictor bins in generalized linear models (GLMs)**
+**Joint genetic algorithm optimization of predictor subsets and binning structures in generalized linear models (GLMs)**
 
 Version: **0.4.0.9006** (development release, December 17, 2026)
 
 **Release status:** Validated on Linux; publication as a GitHub development release is appropriate. Stable release and CRAN submission remain on hold pending additional validation.
 
-GABinning is an R package designed to optimize the number and location of cut points for numeric predictor variables and select predictor representations within joint models in generalized linear models. It provides both single-variable and multivariable genetic algorithm frameworks, allowing data-driven, piecewise-constant representations of predictor effects rather than requiring arbitrary or manually selected bins.
+GABinning is an R package designed to jointly optimize predictor selection, the number of bins, and cut-point locations in generalized linear models. It provides both single-variable and multivariable genetic algorithm frameworks, allowing data-driven, piecewise-constant representations of predictor effects rather than requiring arbitrary or manually selected bins.
 
 The package combines statistical estimation, evolutionary search, local refinement, model-selection penalties, independent neighborhood audits, and out-of-sample evaluation. Applications include insurance frequency and severity modeling, risk analytics, sports analytics, and other statistical modeling problems involving nonlinear predictor relationships.
 
 GABinning builds on an independently developed SAS exhaustive-search approach based on contiguous partition enumeration and Gray-code encoding. The subsequent R genetic algorithm framework was specified and developed with AI-assisted programming. This project acknowledges that distinction.
+
+## Joint predictor subset selection and binning
+
+A distinguishing feature of the multivariable genetic algorithm is that it searches a joint model space encompassing **all admissible subsets of candidate predictors**, rather than requiring the user to specify a fixed set of predictors and optimize their cut points independently.
+
+For each candidate model, the algorithm jointly optimizes:
+
+- Which candidate predictors are included or excluded.
+- The number of bins assigned to each included predictor.
+- The locations of the selected cut points.
+- The joint GLM fit under the chosen statistical fitness criterion and complexity penalty.
+
+For $p$ eligible candidate predictors, there are up to $2^p$ predictor subsets before considering the alternative binning structures associated with each subset. User-specified fixed covariates remain in the model; admissibility constraints restrict the effective search space.
+
+This is a combined variable-selection and supervised discretization problem. Because each candidate is evaluated in the context of the full joint GLM, the contribution of a predictor and its partition can depend on the other selected predictors.
+
+The genetic algorithm explores this combinatorial search space heuristically. It does not necessarily evaluate every possible subset or partition, and neither the genetic search nor local neighborhood certification guarantees the global optimum.
 
 ## Development release files
 
@@ -27,6 +44,7 @@ For a source-code repository, extract the package source and preserve its DESCRI
 ## Key features
 
 - Contiguous, nonempty bins derived from distinct training-data values.
+- Joint predictor subset selection and optimization of cut locations and bin counts; the multivariable search space includes all admissible subsets of candidate predictors.
 - Single-variable and multivariable optimization of cut locations and number of bins.
 - Variable-length chromosomes with crossover, mutation, elitism, and local search.
 - Five model families and 14 family-link combinations.
@@ -125,7 +143,7 @@ For negative binomial candidates whose maximum is at infinite size (the Poisson 
 
 Candidate cut locations correspond to gaps between distinct observed training values. Each chromosome encodes the selected cut points. The search varies their number and location through genetic operators and evaluates each admissible model using the specified statistical criterion.
 
-In multivariable optimization, candidate changes are assessed against the full joint GLM. Minimum bin-size constraints and maximum bin counts restrict the search space. Cached fits reduce redundant estimation, and the final model is independently reconstructed from the training specification. Adaptive verification allocation reduces unnecessary budget reservations; optional paired changes explore joint improvements that may not be detectable by one-predictor moves. Pooled reference groups may be represented as unions of intervals rather than a single contiguous interval.
+In multivariable optimization, candidate predictor inclusion and binning changes are assessed against the full joint GLM. Minimum bin-size constraints and maximum bin counts restrict the search space. Cached fits reduce redundant estimation, and the final model is independently reconstructed from the training specification. Adaptive verification allocation reduces unnecessary budget reservations; optional paired changes explore joint improvements that may not be detectable by one-predictor moves. Pooled reference groups may be represented as unions of intervals rather than a single contiguous interval.
 
 ## Supported model families
 
